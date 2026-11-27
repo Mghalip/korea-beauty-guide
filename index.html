@@ -207,6 +207,7 @@
     font-size: 13px;
   }
   .kv-row { font-size: 12.5px; }
+  .kv-effect { color: #0f766e; background: #f0fdfa; padding: 4px 8px; border-radius: 6px; }
   .kv-pros { color: #065f46; background: #ecfdf5; padding: 4px 8px; border-radius: 6px; }
   .kv-cons { color: #991b1b; background: #fef2f2; padding: 4px 8px; border-radius: 6px; }
   .kv-miti { color: #1e40af; background: #eff6ff; padding: 4px 8px; border-radius: 6px; }
@@ -379,10 +380,27 @@ function esc(s) {
   return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/\n/g,"<br>");
 }
 
+function renderExpandable(cls, iconLabel, text, limit = 95) {
+  if (!text) return "";
+  const isLong = text.length > limit;
+  const shortTxt = isLong ? text.slice(0, limit) + "..." : text;
+  return `
+    <div class="kv-row ${cls}">
+      <span class="proc-short">${iconLabel}${esc(shortTxt)}${isLong ? ` <button type="button" class="toggle-btn" data-toggle="expand">展开详情</button>` : ""}</span>
+      ${isLong ? `<span class="proc-full" style="display:none;">${iconLabel}${esc(text)} <button type="button" class="toggle-btn" data-toggle="collapse">收起</button></span>` : ""}
+    </div>
+  `;
+}
+
 function renderReviewItem(r) {
   const proc = r.process || "";
-  const isLong = proc.length > 75;
-  const shortProc = isLong ? proc.slice(0, 75) + "..." : proc;
+  // Extract 后续效果 if present
+  let effect = "";
+  const effMatch = proc.match(/后续效果[：:]\s*([^
+]+)/);
+  if (effMatch && effMatch[1].trim()) {
+    effect = effMatch[1].trim();
+  }
   return `
     <div class="review-item">
       <div class="review-meta">
@@ -390,15 +408,11 @@ function renderReviewItem(r) {
         <span>${r.doctor ? "👨‍⚕️ " + esc(r.doctor) : ""}${r.deposit ? " · 预约金:" + esc(r.deposit) : ""}</span>
       </div>
       ${r.project ? `<div class="review-proj">💉 ${esc(r.project)}</div>` : ""}
-      ${r.pros ? `<div class="kv-row kv-pros">✅ <b>优点：</b>${esc(r.pros)}</div>` : ""}
-      ${r.cons ? `<div class="kv-row kv-cons">❌ <b>缺点：</b>${esc(r.cons)}</div>` : ""}
-      ${r.mitiNote ? `<div class="kv-row kv-miti">📌 <b>米题补充：</b>${esc(r.mitiNote)}</div>` : ""}
-      ${proc ? `
-        <div class="kv-proc">
-          <span class="proc-short">💬 <b>体验：</b>${esc(shortProc)}${isLong ? ` <button type="button" class="toggle-btn" data-toggle="expand">展开详情</button>` : ""}</span>
-          ${isLong ? `<span class="proc-full" style="display:none;">💬 <b>体验：</b>${esc(proc)} <button type="button" class="toggle-btn" data-toggle="collapse">收起</button></span>` : ""}
-        </div>
-      ` : ""}
+      ${r.pros ? renderExpandable("kv-pros", "✅ <b>优点：</b>", r.pros, 100) : ""}
+      ${effect ? renderExpandable("kv-effect", "✨ <b>后续效果：</b>", effect, 100) : ""}
+      ${proc ? renderExpandable("kv-proc", "💬 <b>体验与流程：</b>", proc, 110) : ""}
+      ${r.cons ? renderExpandable("kv-cons", "⚠️ <b>不足/避雷点：</b>", r.cons, 85) : ""}
+      ${r.mitiNote ? renderExpandable("kv-miti", "📌 <b>米题补充：</b>", r.mitiNote, 100) : ""}
     </div>
   `;
 }
