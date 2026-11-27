@@ -326,7 +326,25 @@ document.querySelectorAll(".pill").forEach(btn => {
     btn.classList.add("active");
     currentMode = btn.dataset.mode;
     sortSelect.style.display = currentMode === "other" ? "none" : "inline-block";
-    renderSubChips();
+    
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest(".toggle-btn");
+  if (!btn) return;
+  const action = btn.dataset.toggle;
+  const wrap = btn.closest(".kv-proc, .kv-row");
+  if (!wrap) return;
+  const shortEl = wrap.querySelector(".proc-short");
+  const fullEl = wrap.querySelector(".proc-full");
+  if (action === "expand" && shortEl && fullEl) {
+    shortEl.style.display = "none";
+    fullEl.style.display = "inline";
+  } else if (action === "collapse" && shortEl && fullEl) {
+    fullEl.style.display = "none";
+    shortEl.style.display = "inline";
+  }
+});
+
+renderSubChips();
     render();
   };
 });
@@ -377,8 +395,8 @@ function renderReviewItem(r) {
       ${r.mitiNote ? `<div class="kv-row kv-miti">📌 <b>米题补充：</b>${esc(r.mitiNote)}</div>` : ""}
       ${proc ? `
         <div class="kv-proc">
-          <span class="proc-short">💬 <b>体验：</b>${esc(shortProc)}${isLong ? ` <button class="toggle-btn" onclick="this.parentElement.style.display='none';this.parentElement.nextElementSibling.style.display='inline';">展开详情</button>` : ""}</span>
-          ${isLong ? `<span class="proc-full" style="display:none;">💬 <b>体验：</b>${esc(proc)} <button class="toggle-btn" onclick="this.parentElement.style.display='none';this.parentElement.previousElementSibling.style.display='inline';">收起</button></span>` : ""}
+          <span class="proc-short">💬 <b>体验：</b>${esc(shortProc)}${isLong ? ` <button type="button" class="toggle-btn" data-toggle="expand">展开详情</button>` : ""}</span>
+          ${isLong ? `<span class="proc-full" style="display:none;">💬 <b>体验：</b>${esc(proc)} <button type="button" class="toggle-btn" data-toggle="collapse">收起</button></span>` : ""}
         </div>
       ` : ""}
     </div>
@@ -462,7 +480,7 @@ function renderOther() {
       const val = r[i];
       const isLong = val.length > 90;
       if (isLong) {
-        return `<div class="kv-row"><b>${esc(h)}：</b><span>${esc(val.slice(0,90))}... <button class="toggle-btn" onclick="this.parentElement.style.display='none';this.parentElement.nextElementSibling.style.display='inline';">展开</button></span><span style="display:none;">${esc(val)} <button class="toggle-btn" onclick="this.parentElement.style.display='none';this.parentElement.previousElementSibling.style.display='inline';">收起</button></span></div>`;
+        return `<div class="kv-row"><b>${esc(h)}：</b><span class="proc-short">${esc(val.slice(0,90))}... <button type="button" class="toggle-btn" data-toggle="expand">展开</button></span><span class="proc-full" style="display:none;">${esc(val)} <button type="button" class="toggle-btn" data-toggle="collapse">收起</button></span></div>`;
       }
       return `<div class="kv-row"><b>${esc(h)}：</b>${esc(val)}</div>`;
     }).filter(Boolean).join("");
