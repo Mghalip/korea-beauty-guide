@@ -493,21 +493,10 @@ function renderClinicCard(c, idx, highlightReviews = null) {
   if (revs.length > 0) {
     const cardId = currentMode + "_" + idx;
     window._cardRevs[cardId] = revs;
-    if (highlightReviews) {
-      const initial = revs.slice(0, 5);
-      const moreBtn = revs.length > 5
-        ? `<button type="button" class="load-more-btn" onclick="showAllRevs('${cardId}', this)">展开剩余 ${revs.length - 5} 条群友反馈（共 ${revs.length} 条）</button>`
-        : "";
-      body += `<details open data-card-id="${cardId}" data-loaded="1">
-        <summary>查看群友反馈（共 ${revs.length} 条，按最新排序）</summary>
-        <div id="revs-${cardId}">${initial.map(renderReviewItem).join("")}${moreBtn}</div>
-      </details>`;
-    } else {
-      body += `<details data-card-id="${cardId}" data-loaded="0">
-        <summary>查看群友反馈（共 ${revs.length} 条，按最新排序）</summary>
-        <div id="revs-${cardId}"></div>
-      </details>`;
-    }
+    body += `<details data-card-id="${cardId}" data-loaded="0">
+      <summary>查看${highlightReviews ? "该项目相关" : "群友"}反馈（共 ${revs.length} 条，按最新排序）</summary>
+      <div id="revs-${cardId}"></div>
+    </details>`;
   }
 
   return `<div class="card">
