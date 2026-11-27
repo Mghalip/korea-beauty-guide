@@ -171,6 +171,16 @@
     color: var(--muted);
     margin-bottom: 2px;
   }
+  .toggle-btn {
+    border: none;
+    background: var(--accent-bg);
+    color: var(--accent);
+    font-size: 12px;
+    padding: 1px 7px;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-left: 4px;
+  }
   .review-proj {
     font-weight: 600;
     color: #111827;
@@ -276,13 +286,20 @@ function renderCard(c, highlightReviews = null) {
 
   const revs = highlightReviews || c.reviews;
   if (revs.length > 0) {
-    const revHtml = revs.slice(0, 15).map(r => `
+    const revHtml = revs.slice(0, 15).map((r, idx) => {
+      const full = r.feedback || "";
+      const isLong = full.length > 90;
+      const shortTxt = isLong ? full.slice(0, 90) + "..." : full;
+      return `
       <div class="review-item">
         <div class="review-meta">${esc(r.date)} · ${esc(r.user)}</div>
         ${r.project ? `<div class="review-proj">${esc(r.project)}</div>` : ""}
-        <div>${esc(r.feedback)}</div>
+        <div class="rev-short">${esc(shortTxt)}${isLong ? ` <button class="toggle-btn" onclick="this.parentElement.style.display=
+one\;this.parentElement.nextElementSibling.style.display=lock\;">展开详情</button>` : ""}</div>
+        ${isLong ? `<div class="rev-full" style="display:none;">${esc(full)} <button class="toggle-btn" onclick="this.parentElement.style.display=
+one\;this.parentElement.previousElementSibling.style.display=lock\;">收起</button></div>` : ""}
       </div>
-    `).join("");
+    `}).join("");
     body += `<details ${highlightReviews ? "open" : ""}>
       <summary>查看群友真实反馈（${revs.length} 条${revs.length > 15 ? "，展示前15条" : ""}）</summary>
       ${revHtml}
