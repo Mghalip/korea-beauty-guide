@@ -397,8 +397,7 @@ function renderReviewItem(r) {
   const proc = r.process || "";
   // Extract 后续效果 if present
   let effect = "";
-  const effMatch = proc.match(/后续效果[：:]\s*([^
-]+)/);
+  const effMatch = proc.match(/后续效果[：:]\s*([^\n]+)/);
   if (effMatch && effMatch[1].trim()) {
     effect = effMatch[1].trim();
   }
