@@ -451,9 +451,16 @@ let currentRenderItems = [];
 let renderedCount = 0;
 
 window._cardRevs = {};
+window._cardAllRevs = {};
 window.showAllRevs = function(cardId, btn) {
   const container = document.getElementById("revs-" + cardId);
   const revs = window._cardRevs[cardId] || [];
+  container.innerHTML = revs.map(renderReviewItem).join("");
+  btn.remove();
+};
+window.showAllClinicRevs = function(cardId, btn) {
+  const container = document.getElementById("revs-" + cardId);
+  const revs = window._cardAllRevs[cardId] || [];
   container.innerHTML = revs.map(renderReviewItem).join("");
   btn.remove();
 };
@@ -471,7 +478,11 @@ document.addEventListener("toggle", (e) => {
     const initial = revs.slice(0, 5);
     let html = initial.map(renderReviewItem).join("");
     if (revs.length > 5) {
-      html += `<button type="button" class="load-more-btn" onclick="showAllRevs('${cardId}', this)">展开剩余 ${revs.length - 5} 条群友反馈（共 ${revs.length} 条）</button>`;
+      html += `<button type="button" class="load-more-btn" onclick="showAllRevs('${cardId}', this)">展开剩余 ${revs.length - 5} 条反馈（共 ${revs.length} 条）</button>`;
+    }
+    const allRevs = window._cardAllRevs[cardId];
+    if (allRevs && allRevs.length > revs.length) {
+      html += `<button type="button" class="load-more-btn" style="border-color:#6b7280;background:#f3f4f6;color:#374151;" onclick="showAllClinicRevs('${cardId}', this)">查看该店全部 ${allRevs.length} 条反馈（含其他项目）</button>`;
     }
     container.innerHTML = html;
   }
@@ -482,7 +493,11 @@ function renderClinicCard(c, idx, highlightReviews = null) {
   if (c.tags.includes("有群优惠")) badges.push(`<span class="badge b-ok">⭐ 有群优惠</span>`);
   if (c.tags.includes("高避雷")) badges.push(`<span class="badge b-warn">⚠️ 高避雷</span>`);
   if (c.tags.includes("流水线")) badges.push(`<span class="badge b-gray">🔄 流水线</span>`);
-  if (c.reviews.length > 0) badges.push(`<span class="badge b-info">💬 ${c.reviews.length} 条反馈</span>`);
+  if (highlightReviews && c.reviews.length > highlightReviews.length) {
+    badges.push(`<span class="badge b-info">💬 本项目 ${highlightReviews.length} 条 / 总 ${c.reviews.length} 条</span>`);
+  } else if (c.reviews.length > 0) {
+    badges.push(`<span class="badge b-info">💬 ${c.reviews.length} 条反馈</span>`);
+  }
 
   let body = "";
   if (c.avoid) {
@@ -520,6 +535,7 @@ function renderClinicCard(c, idx, highlightReviews = null) {
   if (revs.length > 0) {
     const cardId = currentMode + "_" + idx;
     window._cardRevs[cardId] = revs;
+    if (highlightReviews && c.reviews.length > revs.length) window._cardAllRevs[cardId] = c.reviews;
     body += `<details data-card-id="${cardId}" data-loaded="0">
       <summary>查看${highlightReviews ? "该项目相关" : "群友"}反馈（共 ${revs.length} 条，按最新排序）</summary>
       <div id="revs-${cardId}"></div>
@@ -642,6 +658,7 @@ function sortClinics(list) {
 
 function render() {
   window._cardRevs = {};
+  window._cardAllRevs = {};
   cardsGrid.innerHTML = "";
   loadMoreWrap.innerHTML = "";
   if (currentMode === "guide") {
